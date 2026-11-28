@@ -1,6 +1,6 @@
 # Hackathon
 
-# 🎄 Make a Character Game (Santa's Doll Workshop)
+# 🎄 Toy Factory
 
 A festive, fast-paced Christmas puzzle game built with **Python** and **Pygame**, playable directly in the browser via **Pygbag** on itch.io.
 
