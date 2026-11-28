@@ -53,5 +53,5 @@ Then open `http://localhost:8000` in your browser to test the web build, or uplo
 
 ## 👥 Credits
 * **Lead Programmer / Architecture & UI:** Mykhaylo Voroshylov
-* **Gameplay & Assembly Station Programming:** [Teammate 1 Name]
-* **Sounds, Pixel Art & Visual Assets:** [Teammate 2 Name]
+* **Gameplay & Assembly Station Programming:** Eweba Yves
+* **Sounds, Pixel Art & Visual Assets:** Efe Ozkan
