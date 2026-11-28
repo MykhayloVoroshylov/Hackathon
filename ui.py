@@ -51,7 +51,7 @@ def make_button(text, pos, font, text_color, bg_color, width=200, height=60):
     return {"rect": rect, "surf": text_surf, "text_rect": text_rect, "bg": bg_color}
 
 
-def render_multiline(text, font, color, max_width):
+def render_multiline(text, font, color, max_width, bg_color=None):
     words = text.split(' ')
     lines = []
     current_line = ""
@@ -67,7 +67,7 @@ def render_multiline(text, font, color, max_width):
     lines.append(current_line)  # last line
 
     # Render each line as a surface
-    rendered_lines = [font.render(line, True, color) for line in lines]
+    rendered_lines = [font.render(line, True, color, bg_color) for line in lines]
     return rendered_lines
 
 def build_background():
@@ -91,3 +91,12 @@ def build_background():
     return combined_bg
 
 
+def draw_letter_box(screen, box_rect, line_surfs=None, font=None, padding=10, line_spacing=4):
+    pygame.draw.rect(screen, (0, 0, 0), box_rect)
+    pygame.draw.rect(screen, (180, 180, 180), box_rect, 2)
+
+    if line_surfs and font:
+        y_offset = box_rect.y + padding
+        for surf in line_surfs:
+            screen.blit(surf, (box_rect.x + padding, y_offset))
+            y_offset += font.get_height() + line_spacing

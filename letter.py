@@ -39,7 +39,7 @@ class Letter:
         self.envelope = LetterEnvelope()
         
         # 1. Pick random target parts & clues
-        self.wish = {cat: choice(list(options.keys())) for cat, options in PART_CLUES.items()}
+        self.wish = {category: choice(list(options.keys())) for category, options in PART_CLUES.items()}
         head_clue = choice(PART_CLUES["head"][self.wish["head"]])
         torso_clue = choice(PART_CLUES["torso"][self.wish["torso"]])
         arms_clue = choice(PART_CLUES["arms"][self.wish["arms"]])

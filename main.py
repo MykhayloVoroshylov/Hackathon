@@ -1,9 +1,8 @@
 import asyncio
 import pygame
-from random import randint
 from clock import MidnightClock
 from gameplay import _gameplay_, Letter
-from ui import draw_button, make_button, render_multiline, build_background
+from ui import draw_button, make_button, render_multiline, build_background, draw_letter_box
 from settings import WHITE, BLACK, RED, GREEN, WIDTH, HEIGHT
 from motion import ToyAssembler
 import os
@@ -51,7 +50,11 @@ async def main():
     "Click the four part boxes to cycle through styles, and click Combine. "
     f"Match at least 75% of the wish (3 out of 4 parts) to score!"
     )
-    instruction_lines = render_multiline(instructions_text, small_font, WHITE, WIDTH - 60)
+    instructions_box = pygame.Rect(20, 30, WIDTH - 40, 210)
+    instruction_lines = render_multiline(instructions_text, small_font, WHITE, instructions_box.width - 20)
+
+    game_over_box = pygame.Rect(WIDTH // 2 - 220, 55, 440, 120)
+
 
     letter_box = pygame.Rect(15, 15, 230, 120)
     current_letter = Letter(small_font, letter_box)
@@ -103,21 +106,19 @@ async def main():
         
         elif state == "INSTRUCTIONS":
             screen.blit(bg, (0, 0))
-            y_offset = 40
-            for line_surf in instruction_lines:
-                screen.blit(line_surf, (30, y_offset))
-                y_offset += 26
+            draw_letter_box(screen, instructions_box, instruction_lines, small_font)
             draw_button(screen, return_button, mouse_pos, GREEN)
 
         elif state == "GAME_OVER":
-            screen.blit(bg, (0, 0))  # Draw the background
+            screen.blit(bg, (0, 0))
+            draw_letter_box(screen, game_over_box)
+
             over_surf = font.render("MIDNIGHT! SHIFT OVER", True, RED)
             score_surf = medium_font.render(f"Dolls Completed: {score}", True, WHITE)
             screen.blit(over_surf, over_surf.get_rect(center=(WIDTH // 2, 90)))
             screen.blit(score_surf, score_surf.get_rect(center=(WIDTH // 2, 145)))
             draw_button(screen, restart_button, mouse_pos, GREEN)
             draw_button(screen, return_button, mouse_pos, GREEN)
-
 
         # 3. Refresh display & yield to browser
         pygame.display.update()
