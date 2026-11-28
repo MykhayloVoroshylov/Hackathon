@@ -3,28 +3,28 @@ from random import choice
 
 PART_CLUES = {
     "head": {
-        "Elf Hat": ["a pointy green hat with a bell", "a jingling workshop cap"],
-        "Santa": ["a jolly white beard", "a fluffy snowy beard"],
-        "Snowman": ["a frosty head with a carrot nose", "a chilly face made of snow"],
-        "Reindeer": ["cute antlers on top", "a shiny red nose and antlers"]
+        "Alien": ["a bright alien head", "an unusual green alien face"],
+        "Barbie": ["a cheerful blonde doll head", "a pretty doll face"],
+        "Buff": ["a strong green toy head", "a tough superhero face"],
+        "Monkey": ["a cuddly brown monkey head", "a playful monkey face"]
     },
     "torso": {
-        "Green Coat": ["a cozy green tunic", "an elf's workshop jacket"],
-        "Red Suit": ["a bright red sleigh coat", "a warm crimson suit"],
-        "Ugly Sweater": ["a silly knitted holiday sweater", "a festive pattern sweater"],
-        "Armor": ["shiny knight armor", "a brave metal chestplate"]
+        "Alien": ["an alien-shaped torso", "a slim blue-green chest"],
+        "Barbie": ["a pink doll torso", "a bright fashion-doll chest"],
+        "Buff": ["a muscular green torso", "a strong superhero chest"],
+        "Monkey": ["a fluffy brown torso", "a cuddly monkey chest"]
     },
     "arms": {
-        "Mittens": ["warm fuzzy mittens", "cozy winter mittens"],
-        "Candy Cane": ["a sweet striped treat in hand", "a peppermint cane"],
-        "Wood Arms": ["twigs for arms", "branches from a winter tree"],
-        "Gloves": ["fancy winter gloves", "neat button-up gloves"]
+        "Alien": ["blue alien arms", "a pair of alien tentacle arms"],
+        "Barbie": ["long tan doll arms", "graceful fashion-doll arms"],
+        "Buff": ["strong green superhero arms", "powerful green arms"],
+        "Monkey": ["brown monkey arms", "cuddly brown monkey hands"]
     },
     "legs": {
-        "Elf Boots": ["curled-toe workshop shoes", "pointy green boots"],
-        "Black Boots": ["heavy boots for deep snow", "sturdy black winter boots"],
-        "Carrot Legs": ["crunchy orange legs", "two bright carrots to walk on"],
-        "Hooves": ["clattering hooves for rooftops", "reindeer hooves"]
+        "Alien": ["long blue alien legs", "thin alien legs"],
+        "Barbie": ["pink fashion-doll legs", "slender doll legs"],
+        "Buff": ["strong green superhero legs", "heavy green legs"],
+        "Monkey": ["brown monkey legs", "cuddly monkey feet"]
     }
 }
 

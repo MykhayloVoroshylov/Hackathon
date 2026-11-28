@@ -2,41 +2,69 @@ import math
 import pygame
 
 
-# Replace these paths with the paths to your actual images.
-# You can keep all images in one folder and only change the file names.
-IMAGE_PATHS = {
-    "head": "assets/chemin_de_ta_tete.png",
-    "torso": "assets/chemin_de_ton_torse.png",
-    "left_arm": "assets/chemin_de_ton_bras_gauche.png",
-    "right_arm": "assets/chemin_de_ton_bras_droit.png",
-    "legs": "assets/chemin_de_tes_jambes.png",
-}
+STYLES = ("Alien", "Barbie", "Buff", "Monkey")
+PART_DIR = "assets/images/toy-parts"
+BOX_DIR = "assets/images/boxes"
 
 
-def load_images():
-    images = {}
+def load_parts():
+    names = {
+        "head": "toy-factory-part-{style}-head.png",
+        "torso": "toy-factory-part-{style}-torso.png",
+        "arms": "toy-factory-part-{style}-arms.png",
+        "legs": "toy-factory-part-{style}-legs.png",
+    }
+    parts = {category: {} for category in names}
 
-    for name, path in IMAGE_PATHS.items():
-        try:
-            images[name] = pygame.image.load(path).convert_alpha()
-        except pygame.error:
-            print(f"Image introuvable : {path}")
-            images[name] = pygame.Surface((1, 1), pygame.SRCALPHA)
+    for category, template in names.items():
+        if category == "legs" and template == "toy-factory-part-{style}-legs.png":
+            pass
+        for style in STYLES:
+            style_name = "Buff" if style == "Buff" else style.lower()
+            filename = template.format(style=style_name)
+            if style == "Monkey" and category == "torso":
+                filename = "toy-factory-part-monkey-torsos.png"
+            path = f"{PART_DIR}/{filename}"
+            try:
+                image = pygame.image.load(path).convert_alpha()
+            except pygame.error:
+                print(f"Image introuvable : {path}")
+                image = pygame.Surface((18, 18), pygame.SRCALPHA)
+            parts[category][style] = pygame.transform.scale_by(image, 4)
+    return parts
 
-    return images
+
+def load_boxes():
+    boxes = {}
+    box_names = {
+        "head": "toy-factory-box-heads.png",
+        "torso": "toy-factory-box-torsos.png",
+        "arms": "toy-factory-box-arms.png",
+        "legs": "toy-factory-box-legs.png",
+    }
+    for category, filename in box_names.items():
+        path = f"{BOX_DIR}/{filename}"
+        boxes[category] = pygame.image.load(path).convert_alpha()
+    return boxes
 
 
-class Body:
-    def __init__(self, x, y, images):
+class ToyAssembler:
+    def __init__(self, x=390, y=245):
         self.x = x
         self.y = y
         self.speed = 4
         self.angle = 0
-        self.images = images
+        self.parts = load_parts()
+        self.boxes = load_boxes()
+        self.selected = {category: None for category in ("head", "torso", "arms", "legs")}
+
+    def cycle(self, category):
+        current = self.selected[category]
+        index = STYLES.index(current) - 1 if current in STYLES else 0
+        self.selected[category] = STYLES[index]
 
     def update(self, keys):
         moving = False
-
         if keys[pygame.K_LEFT] or keys[pygame.K_a]:
             self.x -= self.speed
             moving = True
@@ -50,55 +78,36 @@ class Body:
             self.y += self.speed
             moving = True
 
-        self.x = max(100, min(700, self.x))
-        self.y = max(150, min(450, self.y))
-
+        self.x = max(300, min(610, self.x))
+        self.y = max(210, min(300, self.y))
         if moving:
             self.angle = (self.angle + 3) % 360
 
-    def draw(self, screen):
-        head = self.images["head"]
-        torso = self.images["torso"]
-        left_arm = self.images["left_arm"]
-        right_arm = self.images["right_arm"]
-        legs = self.images["legs"]
+    def draw(self, screen, font):
+        swing = 8 * math.sin(math.radians(self.angle))
 
-        head_rect = head.get_rect(midbottom=(self.x, self.y - 35))
-        torso_rect = torso.get_rect(center=(self.x, self.y))
-        legs_rect = legs.get_rect(midtop=(self.x, torso_rect.bottom - 10))
+        head = self.parts["head"].get(self.selected["head"])
+        torso = self.parts["torso"].get(self.selected["torso"])
+        arms = self.parts["arms"].get(self.selected["arms"])
+        legs = self.parts["legs"].get(self.selected["legs"])
 
-        swing = 12 * math.sin(math.radians(self.angle))
+        if torso:
+            torso_rect = torso.get_rect(center=(self.x, self.y))
+            screen.blit(torso, torso_rect)
+        else:
+            torso_rect = pygame.Rect(self.x - 36, self.y - 32, 72, 64)
+            pygame.draw.rect(screen, (90, 90, 90), torso_rect, 2)
 
-        screen.blit(head, head_rect)
-        screen.blit(torso, torso_rect)
-        screen.blit(left_arm, left_arm.get_rect(midright=(torso_rect.left, self.y)))
-        screen.blit(right_arm, right_arm.get_rect(midleft=(torso_rect.right, self.y)))
+        if head:
+            screen.blit(head, head.get_rect(midbottom=(self.x, torso_rect.top + 4)))
+        if arms:
+            screen.blit(arms, arms.get_rect(midright=(torso_rect.left - 4, torso_rect.centery)))
+            screen.blit(arms, arms.get_rect(midleft=(torso_rect.right + 4, torso_rect.centery)))
+        if legs:
+            screen.blit(legs, legs.get_rect(midtop=(self.x + swing, torso_rect.bottom - 3)))
 
-        leg_rect = legs_rect.move(int(swing), 0)
-        screen.blit(legs, leg_rect)
-
-
-def main():
-    pygame.init()
-    screen = pygame.display.set_mode((800, 600))
-    pygame.display.set_caption("Moving Body")
-    clock = pygame.time.Clock()
-    images = load_images()
-    body = Body(400, 275, images)
-    running = True
-    while running:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
-
-        body.update(pygame.key.get_pressed())
-        screen.fill((255, 255, 255))
-        body.draw(screen)
-        pygame.display.flip()
-        clock.tick(60)
-
-    pygame.quit()
-
-
-if __name__ == "__main__":
-    main()
+        for category, style in self.selected.items():
+            if style:
+                label = font.render(style, True, (255, 255, 255))
+                screen.blit(label, label.get_rect(center=(self.x, torso_rect.bottom + 28)))
+                break

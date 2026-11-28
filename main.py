@@ -3,18 +3,17 @@ import pygame
 from random import randint
 from clock import MidnightClock
 from gameplay import _gameplay_, Letter
-from ui import draw_button, make_button, render_multiline
+from ui import draw_button, make_button, render_multiline, build_background
 from settings import WHITE, BLACK, RED, GREEN, WIDTH, HEIGHT
+from motion import ToyAssembler
 pygame.init()
 fps = pygame.time.Clock()
 
 # Keep screen and background dimensions matching
 screen = pygame.display.set_mode((WIDTH, HEIGHT), pygame.SCALED)
 
-# Change "bg.png" to your background image
-#bg = pygame.image.load("bg.png").convert()
-bg = pygame.Surface((WIDTH, HEIGHT))
-bg = pygame.transform.scale(bg, (WIDTH, HEIGHT))
+bg = build_background()  # Preload background layers
+
 
 # 4 of each part, total 256 combinations
 head_parts = [] 
@@ -22,9 +21,7 @@ torso_parts = []
 legs_parts = []
 arms_parts = []
 
-score = 0
-
-title = "Make a Character Game"
+title = "Toy Factory"
 font = pygame.font.Font("assets/fonts/VCR_OSD_MONO.ttf", 24)
 medium_font = pygame.font.Font("assets/fonts/VCR_OSD_MONO.ttf", 16)
 small_font = pygame.font.Font("assets/fonts/VCR_OSD_MONO.ttf", 12)
@@ -32,7 +29,8 @@ small_font = pygame.font.Font("assets/fonts/VCR_OSD_MONO.ttf", 12)
 def reset_game(small_font, font, letter_box):
     new_letter = Letter(small_font, letter_box)
     new_clock = MidnightClock(font, (520, 20), start_hour=0, speed_minutes_per_sec=3.0)
-    return 0, new_letter, new_clock  # score, letter, clock
+    assembler = ToyAssembler()
+    return 0, new_letter, new_clock, assembler  # score, letter, clock, assembler
 
 async def main():
     running = True
@@ -45,27 +43,29 @@ async def main():
     instructions_text = (
     "HOW TO PLAY: "
     "It's almost Christmas Eve! Read each child's letter and build matching dolls before midnight. "
-    "Drag a head, torso, arms, and legs to the assembly station, then click Combine. "
+    "Click the four part boxes to cycle through styles, move the assembled doll with arrow keys or WASD, then click Combine. "
     f"Match at least 75% of the wish (3 out of 4 parts) to score!"
     )
     instruction_lines = render_multiline(instructions_text, small_font, WHITE, WIDTH - 60)
 
-    letter_box = pygame.Rect(15, 15, 230, 110)
+    letter_box = pygame.Rect(15, 15, 230, 120)
     current_letter = Letter(small_font, letter_box)
     clock = MidnightClock(font, (520, 20), start_hour=0, speed_minutes_per_sec=3.0)
+    assembler = ToyAssembler()
     
     delta_time = 0.0
     while running:
         delta_time = fps.tick(60) / 1000.0
         mouse_pos = pygame.mouse.get_pos()
         # 1. Handle Events
-        for event in pygame.event.get():
+        events = pygame.event.get()
+        for event in events:
             if event.type == pygame.QUIT:
                 running = False
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:  # left click
                 if state == "MENU":
                     if start_button["rect"].collidepoint(event.pos):
-                        score, current_letter, clock = reset_game(small_font, font, letter_box)
+                        score, current_letter, clock, assembler = reset_game(small_font, font, letter_box)
                         state = "PLAYING"
                     elif instructions_button["rect"].collidepoint(event.pos):
                         state = "INSTRUCTIONS"
@@ -74,14 +74,14 @@ async def main():
                         state = "MENU"
                 elif state == "GAME_OVER":
                     if restart_button["rect"].collidepoint(event.pos):
-                        score, current_letter, clock = reset_game(small_font, font, letter_box)
+                        score, current_letter, clock, assembler = reset_game(small_font, font, letter_box)
                         state = "PLAYING"
                     elif return_button["rect"].collidepoint(event.pos):
                         state = "MENU"
 
         # 2. Update & Draw based on current state
         if state == "MENU":
-            screen.fill(BLACK)
+            screen.blit(bg, (0, 0))
             text_surface = font.render(title, True, WHITE)
             text_rect = text_surface.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 100))
             screen.blit(text_surface, text_rect)
@@ -90,10 +90,13 @@ async def main():
             draw_button(screen, instructions_button, mouse_pos, GREEN)
                         
         elif state == "PLAYING":
-            state = _gameplay_(screen, bg, font, score, current_letter, clock, delta_time)
+            state, score, current_letter, clock, assembler = _gameplay_(
+                screen, bg, font, score, current_letter, clock, assembler,
+                delta_time, pygame.key.get_pressed(), events
+            )
         
         elif state == "INSTRUCTIONS":
-            screen.fill(BLACK)
+            screen.blit(bg, (0, 0))
             y_offset = 40
             for line_surf in instruction_lines:
                 screen.blit(line_surf, (30, y_offset))
@@ -101,7 +104,7 @@ async def main():
             draw_button(screen, return_button, mouse_pos, GREEN)
 
         elif state == "GAME_OVER":
-            screen.fill(BLACK)
+            screen.blit(bg, (0, 0))  # Draw the background
             over_surf = font.render("MIDNIGHT! SHIFT OVER", True, RED)
             score_surf = medium_font.render(f"Dolls Completed: {score}", True, WHITE)
             screen.blit(over_surf, over_surf.get_rect(center=(WIDTH // 2, 90)))

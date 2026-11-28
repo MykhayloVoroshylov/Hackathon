@@ -1,4 +1,5 @@
 import pygame
+from settings import WIDTH, HEIGHT
 
 def draw_button(screen, button, mouse_pos, hover_color):
     # Pick green if hovering, otherwise use the button's default red
@@ -34,3 +35,22 @@ def render_multiline(text, font, color, max_width):
     # Render each line as a surface
     rendered_lines = [font.render(line, True, color) for line in lines]
     return rendered_lines
+
+def build_background():
+    # 1. Load each layer with convert_alpha() so white/transparent areas stay clear
+    wall_layer = pygame.image.load("assets/images/background-elements/toy-factory-floor.png").convert_alpha()
+    table_layer = pygame.image.load("assets/images/background-elements/toy-factory-table.png").convert_alpha()
+    tree_layer = pygame.image.load("assets/images/background-elements/toy-factory-tree.png").convert_alpha()
+
+    # 2. Scale all 3 layers to the exact same (WIDTH, HEIGHT) if needed
+    wall_layer = pygame.transform.scale(wall_layer, (WIDTH, HEIGHT))
+    table_layer = pygame.transform.scale(table_layer, (WIDTH, HEIGHT))
+    tree_layer = pygame.transform.scale(tree_layer, (WIDTH, HEIGHT))
+
+    # 3. Bake them onto one single surface in back-to-front order
+    combined_bg = pygame.Surface((WIDTH, HEIGHT))
+    combined_bg.blit(wall_layer, (0, 0))
+    combined_bg.blit(tree_layer, (0, 0))   # Tree sits in the back-right corner
+    combined_bg.blit(table_layer, (0, 0))  # Table sits in front of the tree trunk
+
+    return combined_bg
