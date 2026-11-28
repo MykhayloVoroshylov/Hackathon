@@ -63,25 +63,25 @@ class ToyAssembler:
         index = STYLES.index(current) - 1 if current in STYLES else 0
         self.selected[category] = STYLES[index]
 
-    def update(self, keys):
-        moving = False
-        if keys[pygame.K_LEFT] or keys[pygame.K_a]:
-            self.x -= self.speed
-            moving = True
-        if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
-            self.x += self.speed
-            moving = True
-        if keys[pygame.K_UP] or keys[pygame.K_w]:
-            self.y -= self.speed
-            moving = True
-        if keys[pygame.K_DOWN] or keys[pygame.K_s]:
-            self.y += self.speed
-            moving = True
+    # def update(self, keys):
+    #     moving = False
+    #     if keys[pygame.K_LEFT] or keys[pygame.K_a]:
+    #         self.x -= self.speed
+    #         moving = True
+    #     if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
+    #         self.x += self.speed
+    #         moving = True
+    #     if keys[pygame.K_UP] or keys[pygame.K_w]:
+    #         self.y -= self.speed
+    #         moving = True
+    #     if keys[pygame.K_DOWN] or keys[pygame.K_s]:
+    #         self.y += self.speed
+    #         moving = True
 
-        self.x = max(300, min(610, self.x))
-        self.y = max(210, min(300, self.y))
-        if moving:
-            self.angle = (self.angle + 3) % 360
+    #     self.x = max(300, min(610, self.x))
+    #     self.y = max(210, min(300, self.y))
+    #     if moving:
+    #         self.angle = (self.angle + 3) % 360
 
     def draw(self, screen, font):
         swing = 8 * math.sin(math.radians(self.angle))
@@ -93,16 +93,21 @@ class ToyAssembler:
 
         if torso:
             torso_rect = torso.get_rect(center=(self.x, self.y))
-            screen.blit(torso, torso_rect)
         else:
             torso_rect = pygame.Rect(self.x - 36, self.y - 32, 72, 64)
+
+        if arms:
+            screen.blit(arms, arms.get_rect(center=(self.x, torso_rect.centery+10)))
+        if torso:
+            screen.blit(torso, torso_rect)
+        else:
             pygame.draw.rect(screen, (90, 90, 90), torso_rect, 2)
 
         if head:
-            screen.blit(head, head.get_rect(midbottom=(self.x, torso_rect.top + 4)))
-        if arms:
-            screen.blit(arms, arms.get_rect(midright=(torso_rect.left - 4, torso_rect.centery)))
-            screen.blit(arms, arms.get_rect(midleft=(torso_rect.right + 4, torso_rect.centery)))
+            if STYLES.index(self.selected["head"]) == 1:  # Barbie style head
+                screen.blit(head, head.get_rect(midbottom=(self.x - 4, torso_rect.top + 7)))
+            else:
+                screen.blit(head, head.get_rect(midbottom=(self.x, torso_rect.top + 7)))
         if legs:
             screen.blit(legs, legs.get_rect(midtop=(self.x + swing, torso_rect.bottom - 3)))
 

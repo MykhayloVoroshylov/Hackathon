@@ -1,6 +1,40 @@
 import pygame
 from settings import WIDTH, HEIGHT
 
+
+class LetterEnvelope:
+    def __init__(self):
+        image_dir = "assets/images/background-elements"
+        self.closed_image = pygame.image.load(
+            f"{image_dir}/toy-factory-letter-closed.png"
+        ).convert_alpha()
+        self.open_image = pygame.image.load(
+            f"{image_dir}/toy-factory-letter-open.png"
+        ).convert_alpha()
+        self.start_center = self.closed_image.get_rect(topleft=(15, 15)).center
+        self.end_center = (300, 120)
+        self.duration = 0.8
+        self.elapsed = 0.0
+        self.is_open = False
+
+    def update(self, dt):
+        if self.is_open:
+            return
+        self.elapsed = min(self.elapsed + dt, self.duration)
+        self.is_open = self.elapsed >= self.duration
+
+    def draw(self, screen):
+        if self.is_open:
+            screen.blit(self.open_image, self.open_image.get_rect(center=self.end_center))
+            return
+
+        progress = self.elapsed / self.duration
+        eased_progress = 1 - (1 - progress) ** 3
+        x = self.start_center[0] + (self.end_center[0] - self.start_center[0]) * eased_progress
+        y = self.start_center[1] + (self.end_center[1] - self.start_center[1]) * eased_progress
+        screen.blit(self.closed_image, self.closed_image.get_rect(center=(round(x), round(y))))
+
+
 def draw_button(screen, button, mouse_pos, hover_color):
     # Pick green if hovering, otherwise use the button's default red
     color = hover_color if button["rect"].collidepoint(mouse_pos) else button["bg"]
@@ -41,16 +75,19 @@ def build_background():
     wall_layer = pygame.image.load("assets/images/background-elements/toy-factory-floor.png").convert_alpha()
     table_layer = pygame.image.load("assets/images/background-elements/toy-factory-table.png").convert_alpha()
     tree_layer = pygame.image.load("assets/images/background-elements/toy-factory-tree.png").convert_alpha()
-
+    letters_layer = pygame.image.load("assets/images/background-elements/toy-factory-letterpile.png").convert_alpha()
     # 2. Scale all 3 layers to the exact same (WIDTH, HEIGHT) if needed
     wall_layer = pygame.transform.scale(wall_layer, (WIDTH, HEIGHT))
     table_layer = pygame.transform.scale(table_layer, (WIDTH, HEIGHT))
     tree_layer = pygame.transform.scale(tree_layer, (WIDTH, HEIGHT))
-
+  
     # 3. Bake them onto one single surface in back-to-front order
     combined_bg = pygame.Surface((WIDTH, HEIGHT))
     combined_bg.blit(wall_layer, (0, 0))
     combined_bg.blit(tree_layer, (0, 0))   # Tree sits in the back-right corner
     combined_bg.blit(table_layer, (0, 0))  # Table sits in front of the tree trunk
+    combined_bg.blit(letters_layer, (40, 0))  # Letters sit on the table
 
     return combined_bg
+
+

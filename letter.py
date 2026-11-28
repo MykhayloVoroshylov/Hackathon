@@ -1,5 +1,6 @@
 import pygame
 from random import choice
+from ui import LetterEnvelope
 
 PART_CLUES = {
     "head": {
@@ -35,6 +36,7 @@ class Letter:
         self.text_color = text_color
         self.word_delay = word_delay  # Seconds between each word
         self.timer = 0.0
+        self.envelope = LetterEnvelope()
         
         # 1. Pick random target parts & clues
         self.wish = {cat: choice(list(options.keys())) for cat, options in PART_CLUES.items()}
@@ -54,6 +56,10 @@ class Letter:
         self.line_surfs = []
 
     def update(self, dt):
+        if not self.envelope.is_open:
+            self.envelope.update(dt)
+            return
+
         # Reveal one more word each time the timer passes word_delay
         if self.visible_words < len(self.words):
             self.timer += dt
@@ -82,6 +88,11 @@ class Letter:
         return [self.font.render(line, True, self.text_color) for line in lines]
 
     def draw(self, screen):
+        self.envelope.draw(screen)
+        if not self.envelope.is_open:
+            return
+
+        pygame.draw.rect(screen, (0, 0, 0), self.box_rect)  # Fill the box with black
         pygame.draw.rect(screen, (180, 180, 180), self.box_rect, 2)
         y_offset = self.box_rect.y + 10
         for surf in self.line_surfs:

@@ -17,7 +17,7 @@ def _gameplay_(screen, bg, font, score, letter, clock, assembler, delta_time, ke
     letter.update(delta_time)
     letter.draw(screen)
 
-    assembler.update(keys)
+    #assembler.update(keys)
 
     box_x_positions = (20, 85, 150, 215)
     categories = ("head", "torso", "arms", "legs")

@@ -6,20 +6,25 @@ from gameplay import _gameplay_, Letter
 from ui import draw_button, make_button, render_multiline, build_background
 from settings import WHITE, BLACK, RED, GREEN, WIDTH, HEIGHT
 from motion import ToyAssembler
+import os
+import sys
+
+if hasattr(sys, "_MEIPASS"):
+    os.chdir(sys._MEIPASS)
+
 pygame.init()
 fps = pygame.time.Clock()
+
+icon = pygame.image.load('assets/images/toy-factory-icon.png')
+pygame.display.set_icon(icon)
 
 # Keep screen and background dimensions matching
 screen = pygame.display.set_mode((WIDTH, HEIGHT), pygame.SCALED)
 
 bg = build_background()  # Preload background layers
 
+bg_sound = pygame.mixer.Sound('assets/audio/toy-factory-soundtrack.wav')
 
-# 4 of each part, total 256 combinations
-head_parts = [] 
-torso_parts = []
-legs_parts = []
-arms_parts = []
 
 title = "Toy Factory"
 font = pygame.font.Font("assets/fonts/VCR_OSD_MONO.ttf", 24)
@@ -43,7 +48,7 @@ async def main():
     instructions_text = (
     "HOW TO PLAY: "
     "It's almost Christmas Eve! Read each child's letter and build matching dolls before midnight. "
-    "Click the four part boxes to cycle through styles, move the assembled doll with arrow keys or WASD, then click Combine. "
+    "Click the four part boxes to cycle through styles, and click Combine. "
     f"Match at least 75% of the wish (3 out of 4 parts) to score!"
     )
     instruction_lines = render_multiline(instructions_text, small_font, WHITE, WIDTH - 60)
@@ -55,6 +60,7 @@ async def main():
     
     delta_time = 0.0
     while running:
+        bg_sound.play()
         delta_time = fps.tick(60) / 1000.0
         mouse_pos = pygame.mouse.get_pos()
         # 1. Handle Events
