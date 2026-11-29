@@ -2,7 +2,7 @@
 
 # 🎄 Toy Factory
 
-A festive, fast-paced Christmas puzzle game built with **Python** and **Pygame**, playable directly in the browser via **Pygbag** on itch.io.
+A festive, fast-paced Christmas puzzle game built with **Python** and **Pygame**
 
 ## 📖 About the Game
 It is almost Christmas Eve, and you are an elf running Santa's doll-making department! With the clock ticking toward midnight (`24:00`), you must read incoming letters from children, decode their clues, and assemble matching dolls before time runs out.
@@ -29,6 +29,7 @@ It is almost Christmas Eve, and you are an elf running Santa's doll-making depar
 └── assets/
     ├── fonts/       # Pixel fonts (VCR_OSD_MONO.ttf)
     └── images/      # Pixel art sprites and backgrounds
+    └── audio/       # Audio for the game
 ```
 
 ## 🚀 Running Locally
@@ -36,20 +37,12 @@ It is almost Christmas Eve, and you are an elf running Santa's doll-making depar
 ### Prerequisites
 * Python 3.10+
 * `pygame-ce` (or `pygame`)
-* `pygbag` (for browser builds)
 
 ### Play on Desktop
 ```bash
 pip install pygame
 python main.py
 ```
-
-### Build & Test for Web (itch.io)
-```bash
-pip install pygbag
-pygbag .
-```
-Then open `http://localhost:8000` in your browser to test the web build, or upload the generated `build/web.zip` file to itch.io as an HTML5 project.
 
 ## 👥 Credits
 * **Lead Programmer / Architecture & UI:** Mykhaylo Voroshylov
